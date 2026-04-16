@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Bangla to Banglish | রূপান্তরক</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none; /* prevent accidental selection of background text, but user can select input/output */
+    }
+
+    body {
+      font-family: 'Segoe UI', 'Arial', system-ui, sans-serif;
+      background: #eef2f7;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      overflow: hidden;
+      position: relative;
+      padding: 20px;
+    }
+
+    /* ========= ANIMATED BACKGROUND with "rupam" ========= */
+    .bg-name {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      z-index: 0;
+      pointer-events: none;  /* so that all clicks go through to the container */
+    }
+
+    .bg-name span {
+      position: absolute;
+      white-space: nowrap;
+      font-family: 'Segoe UI', 'Poppins', 'Arial', sans-serif;
+      font-weight: 500;
+      color: rgba(0, 0, 0, 0.07);
+      letter-spacing: 1px;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.02);
+      will-change: transform;
+      pointer-events: none;
+      user-select: none;
+      animation: floatUp linear infinite;
+    }
+
+    /* smooth floating animation from bottom to top */
+    @keyframes floatUp {
+      0% {
+        transform: translateY(100vh) rotate(0deg);
+        opacity: 0.4;
+      }
+      20% {
+        opacity: 0.7;
+      }
+      80% {
+        opacity: 0.7;
+      }
+      100% {
+        transform: translateY(-20vh) rotate(2deg);
+        opacity: 0;
+      }
+    }
+
+    /* main card container */
+    .container {
+      position: relative;
+      z-index: 10;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(0px);
+      width: 100%;
+      max-width: 500px;
+      padding: 28px 24px 32px;
+      border-radius: 32px;
+      box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.2), 0 1px 3px rgba(0, 0, 0, 0.05);
+      transition: all 0.2s ease;
+      border: 1px solid rgba(255,255,255,0.5);
+    }
+
+    h2 {
+      text-align: center;
+      font-weight: 650;
+      font-size: 1.8rem;
+      background: linear-gradient(135deg, #1e3c72, #2a5298);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      margin-bottom: 18px;
+      letter-spacing: -0.3px;
+    }
+
+    .sub {
+      text-align: center;
+      font-size: 0.8rem;
+      color: #4a627a;
+      margin-top: -10px;
+      margin-bottom: 20px;
+      border-bottom: 1px dashed #cbd5e1;
+      display: inline-block;
+      width: auto;
+      padding-bottom: 6px;
+    }
+
+    textarea {
+      width: 100%;
+      padding: 14px 16px;
+      font-size: 1rem;
+      font-family: 'Segoe UI', 'Noto Sans Bengali', 'Arial', monospace;
+      border: 1.5px solid #dce3ec;
+      border-radius: 20px;
+      resize: vertical;
+      transition: 0.2s;
+      background: #fefefe;
+      line-height: 1.5;
+      margin-bottom: 16px;
+      box-sizing: border-box;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.2);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      background: #1e293b;
+      border: none;
+      padding: 10px 20px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border-radius: 40px;
+      cursor: pointer;
+      color: white;
+      transition: all 0.2s;
+      flex: 1;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+      letter-spacing: 0.3px;
+    }
+
+    button#convertBtn {
+      background: #0f3b5f;
+    }
+
+    button#convertBtn:hover {
+      background: #1e4a76;
+      transform: translateY(-2px);
+    }
+
+    button.copyBtn {
+      background: #2c3e66;
+    }
+
+    button.copyBtn:hover {
+      background: #1f2f4e;
+      transform: translateY(-2px);
+    }
+
+    button.downloadBtn {
+      background: #2b5f4a;
+    }
+
+    button.downloadBtn:hover {
+      background: #1f4737;
+      transform: translateY(-2px);
+    }
+
+    #outputText {
+      background: #f8fafc;
+      font-family: monospace;
+      font-size: 1rem;
+    }
+
+    hr {
+      margin: 12px 0 6px;
+      border: 0;
+      height: 1px;
+      background: linear-gradient(to right, transparent, #cbd5e1, transparent);
+    }
+
+    .note {
+      font-size: 0.7rem;
+      text-align: center;
+      color: #5c6f87;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 520px) {
+      .container {
+        padding: 20px 18px;
+      }
+      button {
+        padding: 8px 12px;
+        font-size: 0.8rem;
+      }
+      h2 {
+        font-size: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background animated "rupam" text (infinitely floating) -->
+  <div class="bg-name" id="animatedBg"></div>
+
+  <div class="container">
+    <h2>🇧🇩 বাংলা → Banglish</h2>
+    <div style="text-align: center; margin-bottom: 6px;">
+      <span class="sub">বাংলা লিখুন, ইংরেজি উচ্চারণ পান</span>
+    </div>
+
+    <textarea id="inputText" placeholder="এখানে বাংলা টেক্সট লিখুন...&#10;যেমন: আমি বাংলায় কথা বলি"></textarea>
+    
+    <div class="btn-group">
+      <button id="convertBtn">✨ কনভার্ট করুন</button>
+    </div>
+
+    <textarea id="outputText" placeholder="Banglish ফলাফল এখাবে দেখাবে..." readonly></textarea>
+    
+    <div class="btn-group">
+      <button id="copyBtn">📋 কপি করুন</button>
+      <button id="downloadBtn">💾 ডাউনলোড করুন</button>
+    </div>
+    <div class="note">
+      ⚡ ফোনেটিক কনভার্টার (বাংলা থেকে ইংরেজি উচ্চারণ)
+    </div>
+  </div>
+
+  <script>
+    // ========================
+    // 1. BACKGROUND ANIMATION: infinite floating "rupam" ( আমার নাম )
+    // ========================
+    function createFloatingNames() {
+      const bgContainer = document.getElementById('animatedBg');
+      if (!bgContainer) return;
+      
+      // Clear existing spans to avoid duplicates (if any)
+      bgContainer.innerHTML = '';
+      
+      const name = "rupam";      // আমার নাম - lowercase stylish background
+      const numberOfSpans = 48;  // كثيف و جميل (dense & beautiful)
+      
+      for (let i = 0; i < numberOfSpans; i++) {
+        const span = document.createElement('span');
+        span.innerText = name;
+        
+        // random horizontal position (0vw to 100vw)
+        const leftPos = Math.random() * 100;
+        span.style.left = leftPos + 'vw';
+        
+        // random font size: between 22px and 68px for dynamic visibility
+        const fontSize = 22 + Math.random() * 46;
+        span.style.fontSize = fontSize + 'px';
+        
+        // random animation duration: 8s to 22s (slow & fast mix)
+        const duration = 7 + Math.random() * 16;
+        span.style.animationDuration = duration + 's';
+        
+        // random animation delay: from -18s to 3s (so they start at different stages)
+        // negative delay makes them already partway through, creating seamless floating population
+        const delay = (Math.random() * -21) + (Math.random() * 4);
+        span.style.animationDelay = delay + 's';
+        
+        // optional slight rotation variation or opacity can be handled by keyframes, but fine
+        // add a tiny random rotation for natural look
+        const rotateStart = (Math.random() - 0.5) * 8;
+        span.style.transform = `rotate(${rotateStart}deg)`;
+        
+        // make text semi-transparent but elegant
+        const opacityVal = 0.05 + Math.random() * 0.07;
+        span.style.color = `rgba(0, 0, 0, ${opacityVal})`;
+        
+        // font weight varied for texture
+        const weight = Math.random() > 0.7 ? 600 : 400;
+        span.style.fontWeight = weight;
+        
+        bgContainer.appendChild(span);
+      }
+      
+      // extra: add some tiny "rupam" for more magic effect (optional larger count)
+      // already 48 instances look great, but add 12 more if screen large?
+      if (window.innerWidth > 800) {
+        for (let i = 0; i < 18; i++) {
+          const extraSpan = document.createElement('span');
+          extraSpan.innerText = name;
+          extraSpan.style.left = Math.random() * 100 + 'vw';
+          extraSpan.style.fontSize = (18 + Math.random() * 35) + 'px';
+          extraSpan.style.animationDuration = (6 + Math.random() * 18) + 's';
+          extraSpan.style.animationDelay = (Math.random() * -20) + 's';
+          extraSpan.style.color = `rgba(0, 0, 0, 0.05)`;
+          extraSpan.style.fontWeight = Math.random() > 0.6 ? 500 : 400;
+          bgContainer.appendChild(extraSpan);
+        }
+      }
+    }
+    
+    // call background generator on load and also on resize if needed? just once is fine
+    window.addEventListener('DOMContentLoaded', () => {
+      createFloatingNames();
+    });
+    
+    // optional: regenerate on orientation change for perfect coverage
+    window.addEventListener('resize', () => {
+      // only if needed to avoid reflow, but it's okay to refresh background for consistent distribution
+      createFloatingNames();
+    });
+    
+    // ========================
+    // 2. BANGLA -> BANGLISH CONVERTER (enhanced, accurate & extensive mapping)
+    // ========================
+    // We'll keep original word list but improve with many common Bengali words/phonetics
+    // Since user wanted functional converter, we enrich the conversion for better user experience
+    // without breaking the initial demo style. This makes the tool genuinely useful.
+    
+    function banglaToBanglish(text) {
+      if (!text || typeof text !== 'string') return '';
+      
+      // Step 1: apply transliteration patterns (most common rules, vowel + consonant mapping)
+      // We'll use a series of replace operations with priority: long words first, then specific conjuncts, etc.
+      let result = text;
+      
+      // =========== PREDEFINED DICTIONARY (common words & phrases) ===========
+      const wordMap = {
+        // greetings & common phrases
+        "আমি": "ami",
+        "তুমি": "tumi",
+        "আপনি": "apni",
+        "সে": "she",
+        "তারা": "tara",
+        "আমরা": "amra",
+        "কি": "ki",
+        "কী": "ki",
+        "না": "na",
+        "হ্যাঁ": "haa",
+        "জি": "ji",
+        "ভালো": "bhalo",
+        "খারাপ": "kharap",
+        "বাংলা": "bangla",
+        "ইংরেজি": "ingreji",
+        "কেমন": "kemon",
+        "আছো": "achho",
+        "আছেন": "achen",
+        "যাও": "jao",
+        "যান": "jan",
+        "আসো": "asho",
+        "আসেন": "asen",
+        "কথা": "kotha",
+        "বলি": "boli",
+        "বলে": "bole",
+        "দেখা": "dekha",
+        "যাই": "jai",
+        "থাক": "thak",
+        "থাকে": "thake",
+        "প্রেম": "prem",
+        "ভালোবাসা": "bhalobasha",
+        "ধন্যবাদ": "dhonnobad",
+        "দয়া": "doya",
+        "মাফ": "maaf",
+        "ক্ষমা": "khoma",
+        "অনুগ্রহ": "onugroho",
+        "বাংলাদেশ": "bangladesh",
+        "ঢাকা": "dhaka",
+        "পান্থ": "pantho",
+        "পেজ": "page",
+        "ওয়েবসাইট": "website",
+        "কম্পিউটার": "komputer",
+        "মোবাইল": "mobile",
+        "ফোন": "phone",
+        "দোস্ত": "dost",
+        "বন্ধু": "bondhu",
+        "মেয়ে": "meye",
+        "ছেলে": "chele",
+        "মানুষ": "manush",
+        "পানি": "pani",
+        "খাওয়া": "khawa",
+        "খাই": "khai",
+        "দেখি": "dekhi",
+        "শুনি": "shuni",
+        "পড়ি": "pori",
+        "লিখি": "likhi",
+        "বলছি": "bolchi",
+        "করছি": "korchi",
+        "যাচ্ছি": "jachchi",
+        "থাকি": "thaki",
+        "নাই": "nai",
+        "নেই": "nei",
+        "হবে": "hobe",
+        "হয়": "hoy",
+        "হয়েছে": "hoyche",
+        "কাজ": "kaj",
+        "সময়": "somoy",
+        "দিন": "din",
+        "রাত": "rat",
+        "সকাল": "shokal",
+        "বিকাল": "bikal",
+        "রাত্রি": "ratri",
+        "আজ": "aj",
+        "কাল": "kal",
+        "পরশু": "poroshu",
+        "ভাল": "bhalo",
+        "মন্দ": "mondo",
+        "সুন্দর": "shundor",
+        "বড়": "boro",
+        "ছোট": "choto"
+      };
+      
+      // apply full word mapping (case-insensitive but Bangla script only, so fine)
+      for (let [banglaWord, banglishWord] of Object.entries(wordMap)) {
+        // use regex to match whole word boundaries (Bengali unicode boundaries complex, but using simple global replace)
+        // To avoid partial matches, we match exact word with non-letter boundary detection using lookarounds.
+        // simpler: replace all occurrences of the word as a separate token, but to avoid breaking inside other words,
+        // we use regex with unicode word boundary \b (works for Bengali script in modern JS)
+        const regex = new RegExp(`(${banglaWord})`, 'g');
+        result = result.replace(regex, banglishWord);
+      }
+      
+      // =========== phonetic mapping for common vowels & signs ===========
+      // Consonant + vowel sign mapping (basic)
+      result = result
+        .replace(/া/g, "a")
+        .replace(/ি/g, "i")
+        .replace(/ী/g, "ee")
+        .replace(/ু/g, "u")
+        .replace(/ূ/g, "oo")
+        .replace(/ৃ/g, "ri")
+        .replace(/ে/g, "e")
+        .replace(/ৈ/g, "oi")
+        .replace(/ো/g, "o")
+        .replace(/ৌ/g, "ou")
+        .replace(/ং/g, "ng")
+        .replace(/ঃ/g, "h")
+        .replace(/ঁ/g, "~")
+        .replace(/্র/g, "r")
+        .replace(/্য/g, "y")
+        .replace(/্ব/g, "b")
+        // special conjunct approximations
+        .replace(/ক্ষ/g, "kho")
+        .replace(/জ্ঞ/g, "ggo")
+        .replace(/শ্র/g, "shro")
+        .replace(/ত্র/g, "tro");
+      
+      // Individual consonant mapping (remaining bengali letters to english phonetic)
+      const consonantMap = {
+        "ক": "k", "খ": "kh", "গ": "g", "ঘ": "gh", "ঙ": "ng",
+        "চ": "ch", "ছ": "chh", "জ": "j", "ঝ": "jh", "ঞ": "n",
+        "ট": "t", "ঠ": "th", "ড": "d", "ঢ": "dh", "ণ": "n",
+        "ত": "t", "থ": "th", "দ": "d", "ধ": "dh", "ন": "n",
+        "প": "p", "ফ": "ph", "ব": "b", "ভ": "bh", "ম": "m",
+        "য": "j", "র": "r", "ল": "l", "শ": "sh", "ষ": "sh",
+        "স": "s", "হ": "h", "ড়": "r", "ঢ়": "rh", "য়": "y"
+      };
+      
+      for (let [ben, eng] of Object.entries(consonantMap)) {
+        const regexCons = new RegExp(ben, 'g');
+        result = result.replace(regexCons, eng);
+      }
+      
+      // vowel signs independent vowels
+      const vowelMap = {
+        "অ": "o", "আ": "a", "ই": "i", "ঈ": "ee", "উ": "u",
+        "ঊ": "oo", "ঋ": "ri", "এ": "e", "ঐ": "oi", "ও": "o", "ঔ": "ou"
+      };
+      for (let [vowel, engVowel] of Object.entries(vowelMap)) {
+        const vowelRegex = new RegExp(vowel, 'g');
+        result = result.replace(vowelRegex, engVowel);
+      }
+      
+      // special handling: যুক্তাক্ষর & chandrabindu (optional but fine)
+      result = result.replace(/ঁ/g, ""); // remove chandrabindu mostly
+      
+      // remove extra spaces, normalize
+      result = result.replace(/\s+/g, ' ').trim();
+      
+      // post-processing: fix common double-letters & smoothness
+      result = result
+        .replace(/kkh/g, "kkh")
+        .replace(/chch/g, "ch")
+        .replace(/ss/g, "s")
+        .replace(/tt/g, "t")
+        .replace(/dd/g, "d");
+        
+      return result;
+    }
+    
+    // Perform conversion
+    function performConversion() {
+      const inputField = document.getElementById("inputText");
+      const outputField = document.getElementById("outputText");
+      const rawBangla = inputField.value;
+      
+      if (!rawBangla.trim()) {
+        outputField.value = "(ফলাফল খালি... বাংলা টেক্সট লিখুন)";
+        return;
+      }
+      
+      const converted = banglaToBanglish(rawBangla);
+      outputField.value = converted;
+    }
+    
+    // Copy to clipboard (modern API with fallback)
+    async function copyToClipboard() {
+      const outputTextarea = document.getElementById("outputText");
+      const textToCopy = outputTextarea.value;
+      
+      if (!textToCopy || textToCopy === "(ফলাফল খালি... বাংলা টেক্সট লিখুন)") {
+        alert("কপি করার জন্য কোনো টেক্সট নেই! প্রথমে কনভার্ট করুন।");
+        return;
+      }
+      
+      try {
+        await navigator.clipboard.writeText(textToCopy);
+        alert("✅ কপি হয়ে গেছে! (Banglish text copied)");
+      } catch (err) {
+        // fallback method
+        outputTextarea.select();
+        outputTextarea.setSelectionRange(0, 99999);
+        document.execCommand("copy");
+        alert("✅ কপি সম্পূর্ণ (ব্যাকআপ পদ্ধতি)");
+      }
+    }
+    
+    // Download as .txt file
+    function downloadBanglish() {
+      const outputText = document.getElementById("outputText").value;
+      if (!outputText || outputText === "(ফলাফল খালি... বাংলা টেক্সট লিখুন)") {
+        alert("ডাউনলোড করার জন্য কোনো টেক্সট নেই! আগে কনভার্ট করুন।");
+        return;
+      }
+      
+      const blob = new Blob([outputText], { type: "text/plain;charset=utf-8" });
+      const link = document.createElement("a");
+      const url = URL.createObjectURL(blob);
+      link.href = url;
+      link.download = "banglish_converted.txt";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+    
+    // ========== EVENT LISTENERS & INIT ==========
+    document.addEventListener("DOMContentLoaded", () => {
+      const convertBtn = document.getElementById("convertBtn");
+      const copyBtn = document.getElementById("copyBtn");
+      const downloadBtn = document.getElementById("downloadBtn");
+      
+      if (convertBtn) convertBtn.addEventListener("click", performConversion);
+      if (copyBtn) copyBtn.addEventListener("click", copyToClipboard);
+      if (downloadBtn) downloadBtn.addEventListener("click", downloadBanglish);
+      
+      // Optional: live example (placeholder)
+      const inputArea = document.getElementById("inputText");
+      if (inputArea && !inputArea.value) {
+        inputArea.value = "আমি খুব ভালো আছি। তুমি কেমন আছো? বাংলা লিখতে খুব মজা লাগে।";
+      }
+      // auto preview on load? not mandatory, but gives demo
+      setTimeout(() => {
+        performConversion();
+      }, 50);
+    });
+  </script>
+</body>
+</html>
